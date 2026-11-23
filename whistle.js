@@ -34,6 +34,7 @@ const whistle = (() => {
   }
 
   function play() {
+    if (!buffer) unlock();
     if (!buffer) return;
     cancel();
     const currentCue = cue;
@@ -51,10 +52,10 @@ const whistle = (() => {
     }).catch(error => console.warn('Whistle audio:', error));
   }
 
-  function addTestButton(testWhistle) {
+  function addTestButton(testWhistle, buttonClass = 'control') {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'control';
+    button.className = buttonClass;
     button.textContent = '♫ Test Whistle';
     button.setAttribute('aria-label', 'Test referee whistle');
     button.addEventListener('click', testWhistle);
