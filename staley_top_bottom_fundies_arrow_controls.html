@@ -192,7 +192,7 @@ const slides=[
 {title:'TW Ankle',duration:45,a:['TW Ankle','Far Knee / Far Ankle to Half'],b:['Build to Free Leg','Close Window, Look Away / Build Away'],focus:'TW Ankle',label:'TW Ankle'},
 {title:'Thigh Pry (T-Pry), Spiral, Wrist Rotors',duration:45,a:['Thigh Pry (T-Pry), Spiral, Wrist Rotors','Head Lever / Wing'],b:['Cover, Roll Out, Build','Post Hand, Pressure Back, Build Away'],focus:'Thigh Pry (T-Pry), Spiral, Wrist Rotors',label:'T-Pry / Spiral'},
 {title:'Outside Stand-Up',duration:30,a:['Outside Stand-Up','Knees Tight, Stand Up'],b:['Lift and Return','Repeat'],focus:'Outside Stand-Up',label:'Outside Stand-Up',reverse:true},
-{title:'Spiral to Ankle Trap',duration:45,a:['Spiral to Ankle Trap'],b:['Rotate, Knee Slide Out, Quad Pod, Knee Slide, Holsters, Run Out'],focus:'Spiral to Ankle Trap',label:'Spiral / Ankle Trap'},
+{title:'Spiral Ride to Ankle Trap',duration:45,a:['Spiral Ride to Ankle Trap'],b:['Rotate, Knee Slide Out, Quad Pod, Knee Slide, Holsters, Run Out'],focus:'Spiral Ride to Ankle Trap',label:'Spiral Ride / Ankle Trap'},
 {type:'outro',title:'Top/Bottom Fundies',label:'Finish',coaches:'Josh Lorenson & Clinton Minnick'}
 ];
 let roundStarted=false;let phase="A";let index=0, remaining=0, running=false, deadline=0, tickHandle=null, soundEnabled=true;const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function fmt(s){s=Math.max(0,Math.ceil(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}let preparing=false, cueToken=0;
