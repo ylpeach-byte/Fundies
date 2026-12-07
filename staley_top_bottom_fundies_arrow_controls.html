@@ -254,8 +254,8 @@ function buildSequence(d){
  const steps=[];
  const max=Math.max(a.length,b.length);
  for(let j=0;j<max;j++){
-   if(j<a.length)steps.push({person:'A',role:d.reverse?'BOTTOM':'TOP',action:a[j]});
-   if(j<b.length)steps.push({person:'B',role:d.reverse?'TOP':'BOTTOM',action:b[j]});
+   if(j<a.length)steps.push({person:d.reverse?'B':'A',role:d.reverse?'BOTTOM':'TOP',action:a[j]});
+   if(j<b.length)steps.push({person:d.reverse?'A':'B',role:d.reverse?'TOP':'BOTTOM',action:b[j]});
  }
  // Neutral has no top/bottom roles; use A MAN / B MAN only.
  const neutral=document.title.toLowerCase().includes('neutral');
