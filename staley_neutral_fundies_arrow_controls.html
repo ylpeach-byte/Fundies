@@ -166,6 +166,15 @@
 @media(max-width:850px){
  .intro .title{font-size:clamp(30px,12vw,76px)}
 }
+
+/* Timer containment: identical layout for single and alternating rounds. */
+.timerunit{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-content:stretch;min-width:0;box-sizing:border-box}
+.timerunit>div{grid-column:1/-1;width:100%;min-width:0;text-align:center;box-sizing:border-box}
+.timerunit .status,.timerunit #cueNotice{white-space:normal!important;overflow-wrap:anywhere;max-width:100%;line-height:1.2;text-align:center}
+.timerunit .time{width:100%;min-width:0;text-align:center;margin:4px 0}
+.timerunit .start{min-width:0;width:100%;white-space:normal}
+.timerunit .reset{min-width:0;justify-self:end}
+.timerunit .wrestlerphase{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 </style></head><body><div class="app"><header class="topbar"><a class="brand" href="./index.html" title="Return to Fundies home" aria-label="Return to Staley Wrestling Fundies home"><div class="mark" aria-hidden="true">S</div><div><div class="brandtop">Staley Wrestling</div><div class="brandname">NEUTRAL FUNDIES</div></div></a><div class="nav-right"><a class="remote-home" href="./index.html" aria-label="Return to practice tools home">⌂ HOME</a><span class="mini" id="topcount">SLIDE 1 / 9</span><button class="iconbtn" id="sound" title="Toggle whistle" aria-label="Toggle whistle">🔊 Sound</button><button class="iconbtn" id="fullscreen" title="Full screen">⛶ Full screen</button><button class="iconbtn" id="menu" title="Choose drill">☰ Drills</button></div></header><main class="main"><section class="slide" id="slide" aria-live="polite"></section></main><footer class="bottom"><div class="nextprev"><button class="navbtn" id="prev">← Previous</button><button class="navbtn primary" id="next">Next →</button></div><div class="progress" id="progress"></div><div class="copyright"><strong>© 2026 Staley Wrestling. All Rights Reserved.</strong><br>Staley High School Wrestling Program</div><div class="footlinks"><span class="hint">→ next/start/next · ← previous · Space pause · R reset · F full screen</span></div></footer></div><div class="menuoverlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="menuheading"><div class="menubox"><div class="menutop"><h2 id="menuheading">Choose a drill</h2><button class="iconbtn" id="closemenu">✕ Close</button></div><div class="menuitems" id="menuitems"></div></div></div><script src="./presentation.js"></script><script src="./fundies-controls.js"></script><script src="./whistle.js"></script><script>
 // Drill language is taken from the original nine-slide Staley Neutral Fundies Google Slides presentation.
 const source='https://docs.google.com/presentation/d/1QW7thLsrMf4gLc8YTni51CClwwezGEzDLNynx4w244w/edit';
