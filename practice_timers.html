@@ -39,7 +39,7 @@
   :root:is(:fullscreen, .presentation-view) .mode { padding: 7px; font-size: clamp(15px, 2.4vh, 23px); }
   :root:is(:fullscreen, .presentation-view) .phase { margin-block: 2px; }
 }
-</style></head><body><header class="top"><a class="brand" href="./index.html" title="Return to Fundies home" aria-label="Return to Staley Wrestling Fundies home"><div class="mark">S</div><div><small>STALEY WRESTLING</small><strong>PRACTICE TIMERS</strong></div></a><a class="remote-home" href="./index.html">⌂ HOME</a></header><main class="wrap"><section class="panel" aria-label="Current countdown"><div class="status" id="status" aria-live="polite">CHOOSE A TIMER</div><div class="phase" id="phase"></div><div class="phase-note" id="phaseNote"></div><div class="clock" id="clock" role="timer" aria-label="Time remaining">0:00</div><div class="controls"><button class="control primary" id="start" disabled>▶ Start</button><button class="control" id="pause" disabled>Ⅱ Pause</button><button class="control" id="restart" disabled>↺ Restart</button><button class="control" id="stop" disabled>■ Stop</button><button class="control" id="sound" aria-pressed="true">🔊 Sound On</button><button class="control" id="full" aria-keyshortcuts="F" hidden>⛶ Full Screen</button></div><div class="hint">Arrows highlight · Enter selects / starts · Square / Tab in presentation view · R restarts</div></section><section class="setup" aria-label="Timer setup"><div class="eyebrow">COACHING TOOLS / COUNTDOWN</div><h1 class="heading">PRACTICE <span style="color:var(--lime)">TIMERS.</span></h1><p class="sub">Choose Individual or Partner timers. Select a duration, then trigger each countdown. A loud referee-style whistle sounds at the start and end of every countdown.</p><div class="modes" role="group" aria-label="Timer mode"><button class="mode active" id="individual" aria-pressed="true">INDIVIDUAL</button><button class="mode" id="partner" aria-pressed="false">PARTNER</button></div><div class="grid" id="choices" aria-label="Choose timer duration"></div></section></main><footer class="footer">© 2026 Staley Wrestling. All Rights Reserved. · Staley High School Wrestling Program</footer>
+</style></head><body><header class="top"><a class="brand" href="./index.html" title="Return to Fundies home" aria-label="Return to Staley Wrestling Fundies home"><div class="mark">S</div><div><small>STALEY WRESTLING</small><strong>PRACTICE TIMERS</strong></div></a><a class="remote-home" href="./index.html">⌂ HOME</a></header><main class="wrap"><section class="panel" aria-label="Current countdown"><div class="status" id="status" aria-live="polite">CHOOSE A TIMER</div><div class="phase" id="phase"></div><div class="phase-note" id="phaseNote"></div><div class="clock" id="clock" role="timer" aria-label="Time remaining">0:00</div><div class="controls"><button class="control primary" id="start" disabled>▶ Start</button><button class="control" id="pause" disabled>Ⅱ Pause</button><button class="control" id="restart" disabled>↺ Restart</button><button class="control" id="stop" disabled>■ Stop</button><button class="control" id="sound" aria-pressed="true">🔊 Sound On</button><button class="control" id="full" aria-keyshortcuts="F" hidden>⛶ Full Screen</button></div><div class="hint">Arrows highlight · Enter selects / starts · Square / Tab in presentation view · Double-press → (remote Down) or press R to reset</div></section><section class="setup" aria-label="Timer setup"><div class="eyebrow">COACHING TOOLS / COUNTDOWN</div><h1 class="heading">PRACTICE <span style="color:var(--lime)">TIMERS.</span></h1><p class="sub">Choose Individual or Partner timers. Select a duration, then trigger each countdown. A loud referee-style whistle sounds at the start and end of every countdown.</p><div class="modes" role="group" aria-label="Timer mode"><button class="mode active" id="individual" aria-pressed="true">INDIVIDUAL</button><button class="mode" id="partner" aria-pressed="false">PARTNER</button></div><div class="grid" id="choices" aria-label="Choose timer duration"></div></section></main><footer class="footer">© 2026 Staley Wrestling. All Rights Reserved. · Staley High School Wrestling Program</footer>
 <script src="./presentation.js"></script><script src="./whistle.js"></script><script>
 'use strict';
 const durations=[['10 sec',10],['15 sec',15],['20 sec',20],['30 sec',30],['45 sec',45],['1 min',60],['1:30 min',90],['2:00 min',120],['4:00 min',240],['5:00 min',300],['6:00 min',360],['15:00 min',900]];
@@ -94,30 +94,64 @@ function moveHighlight(delta){
  if(!running)document.querySelector('.choice.remote-highlight').scrollIntoView({block:'nearest'});
 }
 const back=presentation.backPress(()=>moveHighlight(-1),presentation.home);
-document.addEventListener('click',back.cancel);
+const resetPressWindow=430;
+let nextPressTimeout=null;
+let nextPressKey;
+function cancelNextPress(){
+ clearTimeout(nextPressTimeout);
+ nextPressTimeout=null;
+}
+function finishNextPress(){
+ if(nextPressTimeout===null)return;
+ cancelNextPress();
+ moveHighlight(1);
+}
+function pressNext(key){
+ if(nextPressTimeout!==null&&nextPressKey===key){
+  cancelNextPress();
+  highlighted=durations.findIndex(([,seconds])=>seconds===chosen);
+  restart();
+  return;
+ }
+ finishNextPress();
+ if(!chosen){moveHighlight(1);return;}
+ nextPressKey=key;
+ nextPressTimeout=setTimeout(finishNextPress,resetPressWindow);
+}
+function cancelRemotePresses(){
+ back.cancel();
+ cancelNextPress();
+}
+document.addEventListener('click',cancelRemotePresses);
 presentation.bind($('full'),[...document.querySelectorAll('header a[href="./index.html"]')]);
 document.addEventListener('keydown',event=>{
  if(!presentation.isCommand(event)||event.defaultPrevented)return;
  if(['ArrowUp','ArrowLeft','PageUp'].includes(event.key)){
   event.preventDefault();
-  if(!event.repeat)back.press(event.key);
+  if(!event.repeat){
+   finishNextPress();
+   back.press(event.key);
+  }
  }else if(['ArrowDown','ArrowRight','PageDown'].includes(event.key)){
   event.preventDefault();
   back.cancel();
-  if(!event.repeat)moveHighlight(1);
+  if(!event.repeat)pressNext(event.key);
  }else if(presentation.isSelect(event)||
   (presentation.active()&&['Enter',' '].includes(event.key)&&event.target?.closest?.('.choice'))){
   event.preventDefault();
   back.cancel();
-  if(!event.repeat)activateHighlighted();
+  if(!event.repeat){
+   finishNextPress();
+   activateHighlighted();
+  }
  }else if(event.key.toLowerCase()==='r'){
   event.preventDefault();
-  back.cancel();
+  cancelRemotePresses();
   if(!event.repeat)restart();
  }
 });
 document.addEventListener('presentationleave',()=>{
- back.cancel();
+ cancelRemotePresses();
  restart();
 });
 whistle.addTestButton(()=>{if(soundOn)buzz()});
