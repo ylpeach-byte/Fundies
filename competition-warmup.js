@@ -73,7 +73,10 @@
   let interval;
   let voiceTimeout;
   let voiceGeneration = 0;
-  let restCallStarted = false;
+  let speechTimeout;
+  let speaking = false;
+  let announcementDone;
+  let announcementPending = false;
   let soundOn = true;
 
   function currentDrill() {
@@ -131,6 +134,59 @@
     voice.onended = null;
     voice.onerror = null;
     voice.pause();
+    clearTimeout(speechTimeout);
+    announcementDone = undefined;
+    announcementPending = false;
+    if (speaking) {
+      speaking = false;
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function announceSlide(text, delay = 0) {
+    const synth = window.speechSynthesis;
+    if (!soundOn || !synth || !window.SpeechSynthesisUtterance) return;
+    const generation = voiceGeneration;
+    announcementPending = true;
+
+    function finish() {
+      if (generation !== voiceGeneration || !announcementPending) return;
+      clearTimeout(speechTimeout);
+      if (speaking) {
+        speaking = false;
+        synth.cancel();
+      }
+      announcementPending = false;
+      const done = announcementDone;
+      announcementDone = undefined;
+      done?.();
+    }
+
+    function speak() {
+      if (generation !== voiceGeneration) return;
+      const cue = new SpeechSynthesisUtterance(text);
+      cue.lang = 'en-US';
+      cue.onend = cue.onerror = () => {
+        if (generation !== voiceGeneration) return;
+        speaking = false;
+        finish();
+      };
+      speechTimeout = setTimeout(finish, 4500);
+      speaking = true;
+      try {
+        synth.speak(cue);
+      } catch {
+        finish();
+      }
+    }
+
+    if (delay) speechTimeout = setTimeout(speak, delay);
+    else speak();
+  }
+
+  function announceDrill(delay) {
+    const drill = currentDrill();
+    announceSlide(drill.title === '80/50 Movement' ? 'Stance and motion' : drill.title, delay);
   }
 
   function playCalls(calls, done = () => {}) {
@@ -154,10 +210,14 @@
         finish();
         return;
       }
-      voice.onended = playNext;
-      voice.onerror = finish;
-      voice.src = './' + calls[next++];
-      voice.play()?.catch(finish);
+      const clip = next++;
+      function continueCalls() {
+        if (next === clip + 1) playNext();
+      }
+      voice.onended = continueCalls;
+      voice.onerror = continueCalls;
+      voice.src = './' + calls[clip];
+      voice.play()?.catch(continueCalls);
     }
 
     voiceTimeout = setTimeout(finish, 4500);
@@ -178,7 +238,7 @@
 
   function beginRound() {
     stopClock();
-    if (soundOn) whistle.play(0.32);
+    if (soundOn) whistle.play();
     remaining = currentDrill().seconds;
     startClock('work');
   }
@@ -187,7 +247,9 @@
     if (soundOn) whistle.unlock();
     phase = 'preparing';
     render();
-    playCalls(currentDrill().calls ?? readyCall, beginRound);
+    const start = () => playCalls(currentDrill().calls ?? readyCall, beginRound);
+    if (announcementPending) announcementDone = start;
+    else start();
   }
 
   function showDrill() {
@@ -196,24 +258,29 @@
     render();
   }
 
-  function advance({ skipRest = false } = {}) {
+  function advance({ skipRest = false, afterWhistle = false } = {}) {
+    const resting = isResting();
+    const startFirstRound = index === 0;
     stopClock();
     // Rest screens already show the upcoming drill.
-    if (!isResting()) {
+    if (!resting) {
       if (index === drills.length - 1) {
         phase = 'complete';
         render();
+        announceSlide('Warm-up complete', afterWhistle ? 1100 : 0);
         return;
       }
       index++;
     }
     if (skipRest) {
       showDrill();
+      if (!resting) announceDrill();
+      if (startFirstRound) prepareRound();
       return;
     }
     remaining = currentDrill().restBefore ?? restSeconds;
-    restCallStarted = false;
     startClock('rest');
+    announceDrill(afterWhistle ? 1100 : 0);
   }
 
   function advanceSlide() {
@@ -223,19 +290,16 @@
 
   function tick() {
     remaining = Math.max(0, (deadline - performance.now()) / 1000);
-    if (phase === 'rest' && currentDrill().seconds && !restCallStarted && remaining <= 4 && remaining > 0) {
-      restCallStarted = true;
-      playCalls(currentDrill().calls ?? readyCall);
-    }
     if (remaining > 0) {
       showTime();
     } else if (phase === 'work') {
       if (soundOn) whistle.play();
-      advance();
+      advance({ afterWhistle: true });
     } else if (currentDrill().seconds) {
-      beginRound();
+      clearInterval(interval);
+      prepareRound();
     } else {
-      stopClock();
+      clearInterval(interval);
       phase = 'manual';
       render();
     }
@@ -274,7 +338,6 @@
         render();
         break;
       case 'paused':
-        if (pausedPhase === 'rest') restCallStarted = false;
         startClock(pausedPhase);
         break;
       case 'complete':
