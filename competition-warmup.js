@@ -26,7 +26,7 @@
   );
 
   const drills = [
-    { title: 'Dynamic Stretching', next: 'Advance to the next slide' },
+    { title: 'Dynamic Stretching' },
     ...movementRounds.map(round => ({ ...round, restBefore: 5 })),
     ...(tournament ? [neutral('Easy In, No Finish', 60)] : []),
     neutral('Easy In, Easy Finish', tournament ? 120 : 60),
@@ -40,13 +40,12 @@
       title: 'Mat Returns (80/50)',
       detail: '2 sets each. Lift, drop single, run front double. Bottom: clear wrists, build base, get to feet.',
       manualWhistle: true,
-      next: 'Finish Mat Returns',
     },
-    { title: 'Drink', detail: 'Water break. Advance when the team is ready.', next: 'Finish Water Break' },
+    { title: 'Drink', detail: 'Water break. Advance when the team is ready.' },
     { title: 'Live Match · Neutral', detail: 'Period 1 of 3', seconds: 60 },
     { title: 'Live Match · Top', detail: 'Period 2 of 3 · Wrestler A on top', seconds: 60, calls: refereeCalls },
     { title: 'Live Match · Bottom', detail: 'Period 3 of 3 · Wrestler A on bottom', seconds: 60, calls: refereeCalls },
-    { title: 'Sprints', detail: '2 groups · 3 × 20 yards each', manualWhistle: true, next: 'Finish Sprints' },
+    { title: 'Sprints', detail: '2 groups · 3 × 20 yards each', manualWhistle: true },
     { title: 'On Your Own', detail: 'Get what you need.', seconds: 300 },
   ];
 
@@ -54,6 +53,7 @@
   const status = get('status');
   const clock = get('clock');
   const action = get('action');
+  const advanceButton = get('advance');
   const resetButton = get('reset');
   const manualWhistle = get('manual-whistle');
   const sound = get('sound');
@@ -104,10 +104,13 @@
     if (!clock.hidden) showTime();
     manualWhistle.hidden = !manual || !drill.manualWhistle;
     resetButton.hidden = manual || complete;
+    advanceButton.hidden = complete;
+    advanceButton.classList.toggle('primary', manual);
+    action.hidden = manual;
     action.textContent = {
-      manual: drill.next, ready: 'Start Round', preparing: 'Cancel Start', work: 'Pause',
+      ready: 'Start Round', preparing: 'Cancel Start', work: 'Pause',
       rest: 'Pause Rest', paused: 'Resume', complete: 'Restart Warm-Up',
-    }[phase];
+    }[phase] ?? '';
     hint.textContent = manualWhistle.hidden
       ? 'Remote Down / → advances coach-led sections · Double-press to reset the round'
       : 'Square / Tab in fullscreen sounds the whistle · Remote Down / → continues';
@@ -178,17 +181,36 @@
     playCalls(currentDrill().calls ?? readyCall, beginRound);
   }
 
-  function advance() {
+  function showDrill() {
+    remaining = currentDrill().seconds || 0;
+    phase = remaining ? 'ready' : 'manual';
+    render();
+  }
+
+  function advance({ skipRest = false } = {}) {
     stopClock();
-    if (index === drills.length - 1) {
-      phase = 'complete';
-      render();
+    // Rest screens already show the upcoming drill.
+    const resting = phase === 'rest' || (phase === 'paused' && pausedPhase === 'rest');
+    if (!resting) {
+      if (index === drills.length - 1) {
+        phase = 'complete';
+        render();
+        return;
+      }
+      index++;
+    }
+    if (skipRest) {
+      showDrill();
       return;
     }
-    index++;
     remaining = currentDrill().restBefore ?? restSeconds;
     restCallStarted = false;
     startClock('rest');
+  }
+
+  function advanceSlide() {
+    whistle.cancel();
+    advance({ skipRest: phase !== 'manual' || index === 0 });
   }
 
   function tick() {
@@ -215,25 +237,14 @@
     if (phase === 'manual' || phase === 'complete') return;
     stopClock();
     whistle.cancel();
-    const drill = currentDrill();
-    remaining = drill.seconds || 0;
-    phase = drill.seconds ? 'ready' : 'manual';
-    render();
+    showDrill();
   }
 
   function useAction() {
     if (soundOn) whistle.unlock();
     switch (phase) {
       case 'manual':
-        whistle.cancel();
-        if (index === 0) {
-          index++;
-          remaining = currentDrill().seconds;
-          phase = 'ready';
-          render();
-        } else {
-          advance();
-        }
+        advanceSlide();
         break;
       case 'ready':
         prepareRound();
@@ -279,6 +290,7 @@
   }, resetRound);
 
   action.onclick = useAction;
+  advanceButton.onclick = advanceSlide;
   resetButton.onclick = resetRound;
   manualWhistle.onclick = blowManualWhistle;
   sound.onclick = () => {
