@@ -6,12 +6,16 @@
   const refereeCalls = ['bottom-set.mp3', 'top-cover.mp3'];
 
   function partnerRounds(title, detail, seconds, sets, calls = readyCall) {
-    return Array.from({ length: sets * 2 }, (_, i) => ({
-      title,
-      detail: `Wrestler ${i % 2 ? 'B' : 'A'} · Set ${Math.floor(i / 2) + 1} of ${sets} · ${detail}`,
-      seconds,
-      calls,
-    }));
+    return Array.from({ length: sets * 2 }, (_, i) => {
+      const wrestler = i % 2 ? 'B' : 'A';
+      // Partner names are cut from the original narrated Fundies recordings.
+      return {
+        title,
+        detail: `Wrestler ${wrestler} · Set ${Math.floor(i / 2) + 1} of ${sets} · ${detail}`,
+        seconds,
+        calls: [`warmup-audio/${wrestler.toLowerCase()}-man.mp3`, ...calls],
+      };
+    });
   }
 
   function neutral(title, seconds) {
