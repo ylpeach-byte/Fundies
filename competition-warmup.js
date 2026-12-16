@@ -81,9 +81,12 @@
     clock.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   }
 
+  function isResting() {
+    return phase === 'rest' || (phase === 'paused' && pausedPhase === 'rest');
+  }
+
   function render() {
     const drill = currentDrill();
-    const resting = phase === 'rest' || (phase === 'paused' && pausedPhase === 'rest');
     const complete = phase === 'complete';
     const manual = phase === 'manual';
     const labels = {
@@ -92,7 +95,7 @@
       preparing: 'Listen for the whistle',
       work: 'Drill in progress',
       rest: 'Rest · Up next',
-      paused: resting ? 'Rest paused · Up next' : 'Paused',
+      paused: isResting() ? 'Rest paused · Up next' : 'Paused',
       complete: 'Finished',
     };
     status.textContent = labels[phase];
@@ -111,9 +114,11 @@
       ready: 'Start Round', preparing: 'Cancel Start', work: 'Pause',
       rest: 'Pause Rest', paused: 'Resume', complete: 'Restart Warm-Up',
     }[phase] ?? '';
-    hint.textContent = manualWhistle.hidden
-      ? 'Remote Down / → advances coach-led sections · Double-press to reset the round'
-      : 'Square / Tab in fullscreen sounds the whistle · Remote Down / → continues';
+    const remoteHint = 'Remote Down / → advances · Double-press to reset the round';
+    hint.hidden = complete;
+    hint.textContent = remoteHint;
+    if (!manualWhistle.hidden) hint.textContent += ' · Square / Tab in fullscreen sounds the whistle';
+    if (phase === 'ready') hint.textContent += ' · Square / Tab in fullscreen starts the round';
   }
 
   function cancelVoice() {
@@ -190,8 +195,7 @@
   function advance({ skipRest = false } = {}) {
     stopClock();
     // Rest screens already show the upcoming drill.
-    const resting = phase === 'rest' || (phase === 'paused' && pausedPhase === 'rest');
-    if (!resting) {
+    if (!isResting()) {
       if (index === drills.length - 1) {
         phase = 'complete';
         render();
@@ -284,9 +288,12 @@
     whistle.play();
   }
 
+  let pressedDuringRest = false;
   // Defer the single press so a double press never advances before resetting.
   const forward = presentation.backPress(() => {
-    if (['manual', 'ready', 'complete'].includes(phase)) useAction();
+    // If the rest already ended, the drill this press was meant to open is active.
+    if (advanceButton.hidden || (pressedDuringRest && !isResting())) return;
+    advanceSlide();
   }, resetRound);
 
   action.onclick = useAction;
@@ -320,8 +327,8 @@
     if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(event.key)) {
       event.preventDefault();
       if (!event.repeat) {
-        if (soundOn && (phase === 'manual' || phase === 'ready')) whistle.unlock();
-        forward.press(event.key);
+        pressedDuringRest = isResting();
+        forward.press('advance');
       }
     } else if (presentation.isSelect(event)) {
       event.preventDefault();
