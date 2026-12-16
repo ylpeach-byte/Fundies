@@ -18,9 +18,16 @@
     return { title, detail: 'Neutral sparring · Alternate every 2 reps', seconds };
   }
 
+  const movementRounds = partnerRounds(
+    '80/50 Movement',
+    tournament ? 'Smart starts, find angles' : 'Smart starts and movement',
+    tournament ? 30 : 20,
+    2,
+  );
+
   const drills = [
-    { title: 'Dynamic Stretching', detail: 'Coach-led. Advance when the team is ready.', next: 'Start Timed Warm-Up' },
-    ...partnerRounds('80/50 Movement', tournament ? 'Smart starts, find angles' : 'Smart starts and movement', tournament ? 30 : 20, 2),
+    { title: 'Dynamic Stretching', next: 'Advance to the next slide' },
+    ...movementRounds.map(round => ({ ...round, restBefore: 5 })),
     ...(tournament ? [neutral('Easy In, No Finish', 60)] : []),
     neutral('Easy In, Easy Finish', tournament ? 120 : 60),
     neutral('Easy In, Hard Finish', 60),
@@ -90,7 +97,9 @@
     };
     status.textContent = labels[phase];
     get('drill').textContent = complete ? 'Warm-Up Complete' : drill.title;
-    get('detail').textContent = complete ? '' : drill.detail;
+    const detail = get('detail');
+    detail.textContent = complete ? '' : (drill.detail ?? '');
+    detail.hidden = !detail.textContent;
     clock.hidden = complete || manual;
     if (!clock.hidden) showTime();
     manualWhistle.hidden = !manual || !drill.manualWhistle;
@@ -177,7 +186,7 @@
       return;
     }
     index++;
-    remaining = restSeconds;
+    remaining = currentDrill().restBefore ?? restSeconds;
     restCallStarted = false;
     startClock('rest');
   }
@@ -220,7 +229,8 @@
         if (index === 0) {
           index++;
           remaining = currentDrill().seconds;
-          prepareRound();
+          phase = 'ready';
+          render();
         } else {
           advance();
         }
