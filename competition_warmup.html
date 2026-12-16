@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071d15">
+  <link rel="icon" href="./favicon.ico">
+  <title>Competition Warm-Up | Staley Wrestling</title>
+  <style>
+    :root{color-scheme:dark;--lime:#c9ed6a;--ink:#f6faf5;--muted:#c8d9cc}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--ink);background:radial-gradient(ellipse at 80% 0%,#205b3b 0%,transparent 55%),#071d15;font-family:Inter,Arial,sans-serif}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px clamp(16px,4vw,60px);border-bottom:1px solid #ffffff25}
+    header a{color:var(--lime);font-weight:850;text-decoration:none;padding:8px 0}
+    header div,.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+    main{width:min(1060px,calc(100% - 28px));margin:auto;padding:20px 0;text-align:center}
+    h1{margin:0 0 14px;color:var(--muted);font-size:clamp(18px,3vw,28px)}
+    .panel{background:#0e3022;border:1px solid #52785d;border-radius:24px;padding:clamp(16px,3vw,34px)}
+    .status{margin:0 0 8px;color:var(--lime);font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+    h2{margin:0;font-size:clamp(28px,5.2vw,74px);letter-spacing:-.04em;line-height:1.02;text-wrap:balance}
+    .detail{margin:12px auto 0;max-width:38em;color:var(--muted);font-size:clamp(16px,2.5vw,32px);line-height:1.28;text-wrap:balance}
+    .clock{color:var(--lime);font-variant-numeric:tabular-nums;font-size:clamp(84px,min(17vw,24vh),230px);line-height:1;font-weight:900;letter-spacing:-.06em;margin:8px 0}
+    .controls{margin-top:16px}
+    button{border:1px solid #91af98;border-radius:10px;background:#123b2b;color:var(--ink);font:750 16px/1.15 Inter,Arial,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer}
+    button.primary{background:var(--lime);color:#112718;border-color:var(--lime)}
+    button:disabled{opacity:.5;cursor:default}
+    :focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+    .hint{margin:13px auto 0;color:var(--muted);font-size:14px;line-height:1.4}
+    @media(max-height:560px) and (orientation:landscape){
+      header{padding-block:6px}main{padding-block:8px}h1{margin-bottom:7px}
+      .panel{padding:12px}.clock{font-size:clamp(68px,21vh,125px);margin:3px 0}
+      .controls,.detail,.hint{margin-top:8px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="./index.html">⌂ Staley Wrestling</a>
+    <div>
+      <button id="sound" type="button" aria-pressed="true">Sound On</button>
+      <button id="full" type="button" hidden>Full Screen</button>
+    </div>
+  </header>
+  <main>
+    <h1 id="format"></h1>
+    <section class="panel" aria-label="Current warm-up drill">
+      <div class="status" id="status" role="status"></div>
+      <h2 id="drill"></h2>
+      <p class="detail" id="detail"></p>
+      <div class="clock" id="clock" role="timer" aria-label="Time remaining" hidden></div>
+      <div class="controls">
+        <button class="primary" id="action" type="button"></button>
+        <button id="manual-whistle" type="button" hidden>Whistle</button>
+        <button id="reset" type="button" hidden>Reset Round</button>
+      </div>
+    </section>
+    <p class="hint" id="hint"></p>
+  </main>
+  <script src="./presentation.js"></script>
+  <script src="./whistle.js"></script>
+  <script src="./competition-warmup.js"></script>
+</body>
+</html>

@@ -33,7 +33,7 @@ const whistle = (() => {
     }
   }
 
-  function play() {
+  function play(maxSeconds = Infinity) {
     if (!buffer) unlock();
     if (!buffer) return;
     cancel();
@@ -48,7 +48,7 @@ const whistle = (() => {
         if (source === next) source = undefined;
       };
       source = next;
-      next.start();
+      next.start(0, 0, typeof maxSeconds === 'number' ? Math.min(recording.duration, maxSeconds) : recording.duration);
     }).catch(error => console.warn('Whistle audio:', error));
   }
 
