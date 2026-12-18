@@ -268,7 +268,7 @@
       return;
     }
     const clip = dualAnnouncements[drill.title];
-    if (clip) calls.unshift(`warmup-audio/dual/${clip}.mp3?v=10`);
+    if (clip) calls.unshift(`warmup-audio/dual/${clip}.mp3?v=11`);
     playCalls(calls, done);
   }
 
