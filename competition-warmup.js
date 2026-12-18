@@ -290,7 +290,8 @@
       }
       index++;
     }
-    if (skipRest) {
+    // Water breaks are untimed; do not show a duplicate rest countdown.
+    if (skipRest || currentDrill().title === 'Drink') {
       showDrill();
       return;
     }
