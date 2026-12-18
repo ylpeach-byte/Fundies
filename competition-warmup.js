@@ -5,10 +5,12 @@
   const instructionPauseMs = 5000;
   const readyCall = ['ready.mp3'];
   const refereeCalls = ['bottom-set.mp3', 'top-cover.mp3'];
-  // Recorded competition warm-up cues; no browser-generated voice on the Dual.
-  const dualAnnouncements = {
+  // Recorded competition warm-up cues for both formats.
+  const announcements = {
     'Dynamic Stretching': 'dynamic-stretching',
     '80/50 Movement': 'movement',
+    'Easy In, No Finish': 'easy-in-no-finish',
+    'Takedown, Breakdown, Turn': 'takedown-breakdown-turn',
     'Easy In, Easy Finish': 'easy-in-easy-finish',
     'Easy In, Hard Finish': 'easy-in-hard-finish',
     'He Shoots, I Score · Go-Behinds, Re-Attacks': 'he-shoots-i-score',
@@ -92,8 +94,6 @@
   let interval;
   let voiceTimeout;
   let voiceGeneration = 0;
-  let speechTimeout;
-  let speaking = false;
   let soundOn = true;
 
   function currentDrill() {
@@ -151,39 +151,6 @@
     voice.onended = null;
     voice.onerror = null;
     voice.pause();
-    clearTimeout(speechTimeout);
-    if (speaking) {
-      speaking = false;
-      window.speechSynthesis.cancel();
-    }
-  }
-
-  function speakTitle(title, done) {
-    const synth = window.speechSynthesis;
-    if (!soundOn || !synth || !window.SpeechSynthesisUtterance) {
-      done();
-      return;
-    }
-    const generation = voiceGeneration;
-    const cue = new SpeechSynthesisUtterance(title);
-    cue.lang = 'en-US';
-
-    function finish() {
-      if (generation !== voiceGeneration || !speaking) return;
-      speaking = false;
-      clearTimeout(speechTimeout);
-      synth.cancel();
-      done();
-    }
-
-    cue.onend = cue.onerror = finish;
-    speechTimeout = setTimeout(finish, 4500);
-    speaking = true;
-    try {
-      synth.speak(cue);
-    } catch {
-      finish();
-    }
   }
 
   function playCalls(calls, done = () => {}) {
@@ -262,12 +229,7 @@
     }
 
     const done = drill.seconds ? beginRound : undefined;
-    if (tournament) {
-      const title = drill.title === '80/50 Movement' ? 'Stance and motion' : drill.title;
-      speakTitle(title, () => playCalls(calls, done));
-      return;
-    }
-    const clip = dualAnnouncements[drill.title];
+    const clip = announcements[drill.title];
     if (clip) calls.unshift(`warmup-audio/dual/${clip}.mp3?v=11`);
     playCalls(calls, done);
   }
