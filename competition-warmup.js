@@ -4,6 +4,20 @@
   const restSeconds = 15;
   const readyCall = ['ready.mp3'];
   const refereeCalls = ['bottom-set.mp3', 'top-cover.mp3'];
+  const dualAnnouncements = {
+    '80/50 Movement': 'movement',
+    'Easy In, Easy Finish': 'easy-in-easy-finish',
+    'Easy In, Hard Finish': 'easy-in-hard-finish',
+    'He Shoots, I Score · Go-Behinds, Re-Attacks': 'he-shoots-i-score',
+    'Follow Drill': 'follow-drill',
+    'Break Down to a Turn': 'break-down-to-a-turn',
+    'Get 1!': 'get-one',
+    'Mat Returns (80/50)': 'mat-returns',
+    'Live Match · Neutral': 'live-neutral',
+    'Live Match · Top': 'live-top',
+    'Live Match · Bottom': 'live-bottom',
+    'On Your Own': 'on-your-own',
+  };
 
   function partnerRounds(title, detail, seconds, sets, calls = readyCall) {
     return Array.from({ length: sets * 2 }, (_, i) => {
@@ -242,8 +256,14 @@
     }
 
     const done = drill.seconds ? beginRound : undefined;
-    const title = drill.title === '80/50 Movement' ? 'Stance and motion' : drill.title;
-    speakTitle(title, () => playCalls(calls, done));
+    if (tournament) {
+      const title = drill.title === '80/50 Movement' ? 'Stance and motion' : drill.title;
+      speakTitle(title, () => playCalls(calls, done));
+      return;
+    }
+    const clip = dualAnnouncements[drill.title];
+    if (clip) calls.unshift(`warmup-audio/dual/${clip}.mp3`);
+    playCalls(calls, done);
   }
 
   function showDrill() {
