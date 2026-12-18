@@ -34,7 +34,7 @@
         title,
         detail: `Wrestler ${wrestler} · Set ${Math.floor(i / 2) + 1} of ${sets} · ${detail}`,
         seconds,
-        calls: [`warmup-audio/${wrestler.toLowerCase()}-man.mp3`, ...calls],
+        calls: [`${wrestler.toLowerCase()}-man.mp3`, ...calls],
       };
     });
   }
@@ -186,7 +186,7 @@
       }
       voice.onended = continueCalls;
       voice.onerror = continueCalls;
-      voice.src = './' + cue;
+      voice.src = './warmup-audio/clean/' + cue + '?v=14';
       voiceTimeout = setTimeout(continueCalls, 20000);
       voice.play()?.catch(continueCalls);
     }
@@ -230,7 +230,7 @@
 
     const done = drill.seconds ? beginRound : undefined;
     const clip = announcements[drill.title];
-    if (clip) calls.unshift(`warmup-audio/dual/${clip}.mp3?v=11`);
+    if (clip) calls.unshift(`${clip}.mp3`);
     playCalls(calls, done);
   }
 
